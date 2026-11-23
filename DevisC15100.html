@@ -1264,6 +1264,17 @@ function makePieceLignesDirectes(){
   }
   tbl.appendChild(tbody);
   body.appendChild(tbl);
+
+  // Lignes libres "Autre alimentation"
+  var rowsLd = document.createElement('div');
+  rowsLd.id = 'rows-ld';
+  body.appendChild(rowsLd);
+  var btnLd = document.createElement('button');
+  btnLd.textContent = '+ Ajouter une ligne';
+  btnLd.style.cssText = 'margin-top:8px;background:transparent;border:1px dashed var(--input-border);border-radius:4px;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:.7rem;padding:5px 12px;cursor:pointer;width:100%';
+  btnLd.onclick = function(){ ajouterLigne('ld'); };
+  body.appendChild(btnLd);
+
   div.appendChild(body);
   return div;
 }
@@ -1621,17 +1632,20 @@ function calcAppareillageAuto(){
 
 var _lignesTableau = [];
 var _lignesAppareillage = [];
+var _lignesDirectesExtra = [];
 
 function ajouterLigne(section){
   var id = section+'_'+Date.now();
-  var arr = section==='tableau' ? _lignesTableau : _lignesAppareillage;
-  arr.push({id:id, label:'', qty:1, pa:0});
+  var arr = section==='tableau' ? _lignesTableau : (section==='ld' ? _lignesDirectesExtra : _lignesAppareillage);
+  arr.push({id:id, label:'Autre alimentation', qty:1, pa:0});
   renderLignesExtra(section);
 }
 
 function supprimerLigne(section, id){
   if(section==='tableau'){
     _lignesTableau = _lignesTableau.filter(function(l){return l.id!==id;});
+  } else if(section==='ld'){
+    _lignesDirectesExtra = _lignesDirectesExtra.filter(function(l){return l.id!==id;});
   } else {
     _lignesAppareillage = _lignesAppareillage.filter(function(l){return l.id!==id;});
   }
@@ -1640,7 +1654,7 @@ function supprimerLigne(section, id){
 }
 
 function renderLignesExtra(section){
-  var arr = section==='tableau' ? _lignesTableau : _lignesAppareillage;
+  var arr = section==='tableau' ? _lignesTableau : (section==='ld' ? _lignesDirectesExtra : _lignesAppareillage);
   var cont = document.getElementById('rows-'+section);
   if(!cont) return;
   cont.innerHTML='';
@@ -1955,6 +1969,7 @@ function recalc(){
   var tabPv = (optTab==='oui' && tabPvEl) ? (parseFloat(tabPvEl.value)||0) : 0;
   var resTab = {achat:tabPa, vente:tabPv};
   var resApp = calcExtra(_lignesAppareillage);
+  var resLdExtra = calcExtra(_lignesDirectesExtra);
 
   // GTL
   var gtlRes = recalcGTL();
@@ -1977,12 +1992,13 @@ function recalc(){
   // P Pieuvre = matière câbles × coef + MO + boîtes (prix fixe) + transport
   var pvPieuvre = (totMat * coefV) + moFact + totBpav + trspVente;
 
-  // Prix Total = P Pieuvre + T + A auto + A suppl + G + Tab com
+  // Prix Total = P Pieuvre + T + A auto + A suppl + G + Tab com + lignes directes extra
   var total = pvPieuvre
     + (optTab==='oui' ? tabPv : 0)
     + (optApp==='oui' ? (autoPV + resApp.vente) : 0)
     + gtlVente
-    + tabComPv;
+    + tabComPv
+    + resLdExtra.vente;
 
   // matFact pour affichage récap (= total car MO déjà dans pvPieuvre)
   var matFact = total;
@@ -1998,7 +2014,7 @@ function recalc(){
   var coutBpav = qBpav * 70;
   var coutPrep = qPrep * 27;
   var coutEch  = qEch  * 27;
-  var marge = total - totMat - coutBpav - coutPrep - coutEch - (optTab==='oui'?tabPa:0) - autoPAForMarge - appSupPA - coutReelMO - gtlAchat - tabComPa - trspVente;
+  var marge = total - totMat - coutBpav - coutPrep - coutEch - (optTab==='oui'?tabPa:0) - autoPAForMarge - appSupPA - coutReelMO - gtlAchat - tabComPa - trspVente - resLdExtra.achat;
   var margeP = total > 0 ? (marge/total*100).toFixed(1) : '0';
 
   function sv(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
@@ -2507,6 +2523,9 @@ function exporterJSON(){
   var rtInp = document.getElementById('r_tot_inp');
   if(rtInp) data.r_tot_inp = { text: rtInp.textContent, userSet: (rtInp.dataset||{}).userSet||'' };
 
+  // -- Lignes directes extra --
+  data.lignesDirectesExtra = _lignesDirectesExtra;
+
   data._version = '2';
   data._date = new Date().toISOString().slice(0,10);
   data._client = (document.getElementById('p_client')||{value:''}).value || 'sans-nom';
@@ -2616,6 +2635,11 @@ function appliquerJSON(data){
         }
       }
     }
+    // Restaurer lignes directes extra
+    if(data.lignesDirectesExtra && data.lignesDirectesExtra.length){
+      _lignesDirectesExtra = data.lignesDirectesExtra;
+      renderLignesExtra('ld');
+    }
     if(typeof calcTypeTableau==='function') calcTypeTableau();
     recalc();
     alert('Étude chargée : ' + (data._client||'?') + ' (' + (data._date||'?') + ')');
@@ -2628,6 +2652,7 @@ buildAll();
 _lignesTableau.push({id:'tab_0', label:'', qty:1, pa:0});
 renderLignesExtra('tableau');
 renderLignesExtra('appareillage');
+renderLignesExtra('ld');
 renderTransport();
 </script>
 
