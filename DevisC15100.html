@@ -213,6 +213,7 @@
           <div class="trow"><label>Fil 1.5mm2</label><input type="number" class="pi" id="t_fil15" value="0.20" min="0" step="0.01" oninput="recalc()"></div>
           <div class="trow"><label>Fil 2.5mm2</label><input type="number" class="pi" id="t_fil25" value="0.30" min="0" step="0.01" oninput="recalc()"></div>
           <div class="trow"><label>Fil 6mm2</label><input type="number" class="pi" id="t_fil6" value="0.70" min="0" step="0.01" oninput="recalc()"></div>
+          <div class="trow"><label>Alim. IRVE 10mm2</label><input type="number" class="pi" id="t_fil10" value="6.10" min="0" step="0.01" oninput="recalc()"></div>
         </div>
         <div class="tgrp">
           <div class="tgrp-title">Gaines ICT EUR/ml</div>
@@ -640,7 +641,7 @@
 
 <script>
 // Tarifs par défaut
-var T={fil15:.20,fil25:.30,fil6:.70,ict20:.24,ict25:.35,ict40:1.10,grad3tv:.63,u1000_25:1.20,u1000_15:.95,coax:.20};
+var T={fil15:.20,fil25:.30,fil6:.70,fil10:6.10,ict20:.24,ict25:.35,ict40:1.10,grad3tv:.63,u1000_25:1.20,u1000_15:.95,coax:.20};
 
 function gt(k){var e=document.getElementById('t_'+k);return e?(parseFloat(e.value)||T[k]||0):(T[k]||0);}
 function heure(){return parseFloat(document.getElementById('p_heure').value)||45;}
@@ -653,7 +654,7 @@ var PIECES = [
     {id:'p20d',  label:'Prises 16A 2P+T double',           min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
     {id:'p20t',  label:'Prises 16A 2P+T triple',           min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
     {id:'p20q',  label:'Prises 16A 2P+T quadruple',        min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
-    {id:'dcl',   label:'DCL plafond',            min:1, nf:3, pf:'fil15',   pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',            min:1, nf:3, pf:'fil15',   pi:'ict25', L:10},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',   min:1, nf:3, pf:'fil15',   pi:'ict20', L:18},
     {id:'vvtv',  label:'Va-et-vient sur televariateur (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:24},
     {id:'perm',  label:'Permutateur par point de commande (1.5mm2)', min:0, nf:4, pf:'fil15', pi:'ict20', L:15},
@@ -671,7 +672,7 @@ var PIECES = [
     {id:'p20d',  label:'Prises 16A 2P+T double',           min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
     {id:'p20t',  label:'Prises 16A 2P+T triple',           min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
     {id:'p20q',  label:'Prises 16A 2P+T quadruple',        min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
-    {id:'dcl',   label:'DCL plafond',            min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',            min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',   min:0, nf:3, pf:'fil15',   pi:'ict20', L:18},
     {id:'vvtv',  label:'Va-et-vient sur televariateur (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:24},
     {id:'perm',  label:'Permutateur par point de commande (1.5mm2)', min:0, nf:4, pf:'fil15', pi:'ict20', L:15},
@@ -691,7 +692,7 @@ var PIECES = [
     {id:'p20q',  label:'Prises 16A 2P+T quadruple',        min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
     {id:'p32',   label:'Prise 32A (plaque cuisson)', min:1, nf:3, pf:'fil6',  pi:'ict25', L:16},
     {id:'lave',  label:'Lave-vaisselle 20A',     min:1, nf:3, pf:'fil25', pi:'ict20', L:20},
-    {id:'dcl',   label:'DCL plafond',            min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',            min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
     {id:'hott',  label:'Hotte circuit dedie',    min:1, nf:3, pf:'fil15', pi:'ict20', L:15},
     {id:'frig',  label:'Prise specialisee 20A',   min:1, nf:3, pf:'fil25', pi:'ict20', L:15},
     {id:'bp',    label:'Simple allumage / BP',   min:1, nf:2, pf:'fil15', pi:'ict20', L:12},
@@ -702,8 +703,8 @@ var PIECES = [
     {id:'vr',    label:'Volets roulants elec (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:12},
     {id:'chauf', label:'Chauffage electrique',   min:0, nf:4, pf:'fil15', pi:'ict20', L:16}
   ]},
-  {key:'couloir', label:'Couloir / Degagement', lignes:[
-    {id:'dcl',   label:'DCL plafond',            min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
+  {key:'couloir', label:'Couloir / Hall', lignes:[
+    {id:'dcl',   label:'DCL plafond/applique',            min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',   min:1, nf:3, pf:'fil15', pi:'ict20', L:18},
     {id:'p20',   label:'Prise 16A 2P+T',         min:1, nf:3, pf:'fil25', pi:'ict20', L:15},
     {id:'sonn',  label:'Sonnerie (1.5mm2)',       min:0, nf:3, pf:'fil15', pi:'ict20', L:15},
@@ -712,7 +713,7 @@ var PIECES = [
   ]},
   {key:'garage', label:'Garage', lignes:[
     {id:'p20',   label:'Prises 16A 2P+T',        min:2, nf:3, pf:'fil25', pi:'ict20', L:13},
-    {id:'dcl',   label:'DCL plafond',             min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',             min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
     {id:'bp',    label:'Simple allumage',         min:1, nf:2, pf:'fil15', pi:'ict20', L:12},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',    min:0, nf:3, pf:'fil15', pi:'ict20', L:18},
     {id:'pdr',   label:'Porte de garage liaison equip. (2.5mm2)', min:0, nf:4, pf:'fil25', pi:'ict20', L:15}
@@ -728,19 +729,21 @@ var PIECES = [
   {key:'cellier', label:'Cellier', lignes:[
     {id:'p20',   label:'Prises 16A 2P+T',         min:2, nf:3, pf:'fil25', pi:'ict20', L:13},
     {id:'frig',  label:'Prise specialisee 20A',   min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
-    {id:'dcl',   label:'DCL plafond',              min:1, nf:3, pf:'fil15', pi:'ict25', L:8},
+    {id:'dcl',   label:'DCL plafond/applique',              min:1, nf:3, pf:'fil15', pi:'ict25', L:8},
     {id:'bp',    label:'Simple allumage',          min:1, nf:2, pf:'fil15', pi:'ict20', L:12},
+    {id:'vv',    label:'Va-et-vient (1.5mm2)',     min:0, nf:3, pf:'fil15', pi:'ict20', L:18},
     {id:'lave',  label:'Prise specialisee 20A 2P+T', min:0, nf:3, pf:'fil25', pi:'ict20', L:20}
   ]},
   {key:'dressing', label:'Dressing', lignes:[
+    {id:'vv',    label:'Va-et-vient (1.5mm2)',     min:0, nf:3, pf:'fil15',   pi:'ict20', L:18},
     {id:'bp',    label:'Simple allumage / BP',     min:0, nf:2, pf:'fil15',   pi:'ict20', L:12},
-    {id:'dcl',   label:'DCL plafond',              min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',              min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
     {id:'p20',   label:'Prises 16A 2P+T',          min:0, nf:3, pf:'fil25',   pi:'ict20', L:13}
   ]},
   {key:'escalier', label:'Escalier', lignes:[
     {id:'vv',    label:'Va-et-vient (1.5mm2)',     min:0, nf:3, pf:'fil15',   pi:'ict20', L:18},
     {id:'bp',    label:'Simple allumage / BP',     min:0, nf:2, pf:'fil15',   pi:'ict20', L:12},
-    {id:'dcl',   label:'DCL plafond',              min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',              min:0, nf:3, pf:'fil15',   pi:'ict25', L:10},
     {id:'p20',   label:'Prises 16A 2P+T',          min:0, nf:3, pf:'fil25',   pi:'ict20', L:13}
   ]},
   {key:'bureau', label:'Bureau', lignes:[
@@ -749,7 +752,7 @@ var PIECES = [
     {id:'p20t',  label:'Prises 16A 2P+T triple',  min:0, nf:3, pf:'fil25',   pi:'ict20', L:15},
     {id:'p20q',  label:'Prises 16A 2P+T quadruple', min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
     {id:'rj',    label:'Prises RJ45 Grade 3TV',    min:0, nf:1, pf:'grad3tv', pi:'ict20', L:16},
-    {id:'dcl',   label:'DCL plafond',              min:1, nf:3, pf:'fil15',   pi:'ict25', L:10},
+    {id:'dcl',   label:'DCL plafond/applique',              min:1, nf:3, pf:'fil15',   pi:'ict25', L:10},
     {id:'bp',    label:'Simple allumage',          min:1, nf:2, pf:'fil15',   pi:'ict20', L:12},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',     min:0, nf:3, pf:'fil15',   pi:'ict20', L:18},
     {id:'vr',    label:'Volets roulants elec (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:12},
@@ -770,6 +773,7 @@ var LIGNES_DIRECTES = [
   {id:'pdg',   label:'Porte de garage liaison equip. (2.5mm2)',      min:0, nf:4, pf:'fil25',    pi:'ict20', L:20},
   {id:'pac',   label:'Pompe a chaleur liaison equip. (2.5mm2)',      min:0, nf:3, pf:'fil25',    pi:'ict25', L:20},
   {id:'clim',  label:'Groupe exterieur clim (6mm2)',                 min:0, nf:3, pf:'fil6',     pi:'ict25', L:16},
+  {id:'irve',  label:'Alimentation borne IRVE (10mm2)',              min:0, nf:1, pf:'fil10',    pi:'aucune', L:16},
   {id:'therm', label:'Thermostat (1.5mm2)',                          min:0, nf:3, pf:'fil15',    pi:'ict20', L:20},
   {id:'div15', label:'Alimentation diverse 3g1.5mm2',                min:0, nf:3, pf:'fil15',    pi:'ict20', L:20},
   {id:'div25', label:'Alimentation diverse 3g2.5mm2',                min:0, nf:3, pf:'fil25',    pi:'ict20', L:20},
@@ -791,7 +795,7 @@ var CHAMBRE = [
   {id:'p20d',  label:'Prises 16A 2P+T double',           min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
   {id:'p20t',  label:'Prises 16A 2P+T triple',           min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
   {id:'p20q',  label:'Prises 16A 2P+T quadruple',        min:0, nf:3, pf:'fil25', pi:'ict20', L:15},
-  {id:'dcl',   label:'DCL plafond',               min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
+  {id:'dcl',   label:'DCL plafond/applique',               min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
   {id:'rj',    label:'Prises RJ45 Grade 3TV',      min:0, nf:1, pf:'grad3tv', pi:'ict20', L:16},
   {id:'tv',    label:'Prise TV multimedia',         min:0, nf:1, pf:'grad3tv', pi:'ict20', L:16},
   {id:'vv',    label:'Va-et-vient (1.5mm2)',       min:1, nf:3, pf:'fil15', pi:'ict20', L:18},
@@ -803,7 +807,7 @@ var CHAMBRE = [
 
 var SDB = [
   {id:'p20',   label:'Prise 16A hors volume',     min:1, nf:3, pf:'fil25', pi:'ict20', L:15},
-  {id:'dcl',   label:'DCL plafond',               min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
+  {id:'dcl',   label:'DCL plafond/applique',               min:1, nf:3, pf:'fil15', pi:'ict25', L:10},
   {id:'bp',    label:'Simple allumage / BP',      min:1, nf:2, pf:'fil15', pi:'ict20', L:12},
   {id:'dbl',   label:'Double allumage (1.5mm2)',  min:0, nf:3, pf:'fil15', pi:'ict20', L:12},
   {id:'vv',    label:'Va-et-vient (1.5mm2)',      min:0, nf:3, pf:'fil15', pi:'ict20', L:18},
@@ -966,6 +970,12 @@ function collectState(){
     var lel=document.getElementById('label_autre'+i);
     if(lel) state['label_autre'+i]=lel.textContent;
   }
+  // Noms personnalisés des couloirs/hall
+  var coKeys=['couloir','couloir1','couloir2','couloir3','couloir4','couloir5'];
+  for(var ck=0;ck<coKeys.length;ck++){
+    var cel=document.getElementById('label_'+coKeys[ck]);
+    if(cel) state['label_'+coKeys[ck]]=cel.textContent;
+  }
   return state;
 }
 
@@ -1021,6 +1031,13 @@ function applyState(state){
       if(state['label_autre'+ai]){
         var lel=document.getElementById('label_autre'+ai);
         if(lel) lel.textContent=state['label_autre'+ai];
+      }
+    }
+    var coKeysR=['couloir','couloir1','couloir2','couloir3','couloir4','couloir5'];
+    for(var cr=0;cr<coKeysR.length;cr++){
+      if(state['label_'+coKeysR[cr]]){
+        var cel=document.getElementById('label_'+coKeysR[cr]);
+        if(cel) cel.textContent=state['label_'+coKeysR[cr]];
       }
     }
     // Appliquer les toggles dans le bon ordre
@@ -1751,6 +1768,13 @@ function buildAll(){
     autreLabels[i] = el ? el.textContent : '';
   }
 
+  // Sauvegarder les noms personnalisés des couloirs/hall avant reconstruction
+  var couloirLabels = [];
+  for(var i=0; i<5; i++){
+    var cel = document.getElementById('label_couloir'+(i+1)) || (i===0 ? document.getElementById('label_couloir') : null);
+    couloirLabels[i] = cel ? cel.textContent : '';
+  }
+
   for(var i=0; i<PIECES.length; i++){
     var key = PIECES[i].key;
     if(key==='garage'  || key==='cellier' || key==='bureau' || key==='couloir' || key==='dressing' || key==='escalier' || key==='autre') continue;
@@ -1760,7 +1784,14 @@ function buildAll(){
   var pGarage=findPiece('garage'); var pCellier=findPiece('cellier'); var pBureau=findPiece('bureau');
   // Couloirs multiples
   var pCouloir=findPiece('couloir');
-  for(var i=0; i<nbCouloir; i++) if(pCouloir) cont.appendChild(makePiece('couloir'+(nbCouloir>1?i+1:''), nbCouloir>1?'Couloir '+(i+1):'Couloir / Degagement', pCouloir.lignes));
+  for(var i=0; i<nbCouloir; i++){
+    if(!pCouloir) break;
+    var coDef = nbCouloir>1 ? 'Couloir / Hall '+(i+1) : 'Couloir / Hall';
+    var coLab = couloirLabels[i] ? couloirLabels[i].trim() : '';
+    // un nom du type "Couloir / Hall" ou "Couloir / Hall n" est un nom par defaut : on le recalcule
+    if(!coLab || /^Couloir \/ Hall( \d)?$/.test(coLab)) coLab = coDef;
+    cont.appendChild(makePiece('couloir'+(nbCouloir>1?i+1:''), coLab, pCouloir.lignes, true));
+  }
   // Dressing
   var pDressing=findPiece('dressing');
   for(var i=0; i<nbDressing; i++) if(pDressing) cont.appendChild(makePiece('dressing'+(nbDressing>1?i+1:''), nbDressing>1?'Dressing '+(i+1):'Dressing', pDressing.lignes));
@@ -2460,7 +2491,7 @@ function exporterJSON(){
   // -- Paramètres globaux --
   var ids = ['p_client','p_surface','p_etages','nb_ch','nb_sdb','nb_wc','nb_garage','nb_cellier','nb_bureau','nb_couloir','nb_dressing','nb_escalier','nb_autre',
              'p_heure','p_coef','opt_tab','opt_app',
-             't_fil15','t_fil25','t_fil6','t_ict20','t_ict25','t_ict40',
+             't_fil15','t_fil25','t_fil6','t_fil10','t_ict20','t_ict25','t_ict40',
              't_grad3tv','t_u1000_25','t_u1000_15','t_coax',
              't_tab_studio','t_tab_t1','t_tab_t2','t_tab_t3','t_tab_t4','t_tab_t5',
              't_trsp_z1','t_trsp_z2','t_trsp_z3','t_trsp_z4','t_trsp_z5','t_gtl',
@@ -2490,6 +2521,13 @@ function exporterJSON(){
   for(var ci=0;ci<chkIds.length;ci++){
     var chk=document.getElementById(chkIds[ci]);
     if(chk) data.params[chkIds[ci]]=chk.checked?'1':'0';
+  }
+
+  // -- Noms personnalisés des pièces (autre, couloir/hall) --
+  var lblKeys=['autre1','autre2','autre3','autre4','autre5','couloir','couloir1','couloir2','couloir3','couloir4','couloir5'];
+  for(var lk=0;lk<lblKeys.length;lk++){
+    var lbEl=document.getElementById('label_'+lblKeys[lk]);
+    if(lbEl) data.params['label_'+lblKeys[lk]]=lbEl.textContent;
   }
 
   // -- Transport zones --
@@ -2568,7 +2606,7 @@ function appliquerJSON(data){
                    'nb_couloir','nb_dressing','nb_escalier','nb_autre',
                    'p_etages','opt_tab','opt_app','opt_gtl','opt_tabcom','tabcom_choix',
                    'p_heure','p_coef','p_coef_app',
-                   't_fil15','t_fil25','t_fil6','t_ict20','t_ict25','t_ict40',
+                   't_fil15','t_fil25','t_fil6','t_fil10','t_ict20','t_ict25','t_ict40',
                    't_grad3tv','t_u1000_25','t_u1000_15','t_coax',
                    't_tab_studio','t_tab_t1','t_tab_t2','t_tab_t3','t_tab_t4','t_tab_t5',
                    't_trsp_z1','t_trsp_z2','t_trsp_z3','t_trsp_z4','t_trsp_z5','t_gtl'];
@@ -2632,6 +2670,13 @@ function appliquerJSON(data){
         if(data.params['label_autre'+ai]){
           var lel=document.getElementById('label_autre'+ai);
           if(lel) lel.textContent=data.params['label_autre'+ai];
+        }
+      }
+      var coKeysJ=['couloir','couloir1','couloir2','couloir3','couloir4','couloir5'];
+      for(var cj=0;cj<coKeysJ.length;cj++){
+        if(data.params['label_'+coKeysJ[cj]]){
+          var cel=document.getElementById('label_'+coKeysJ[cj]);
+          if(cel) cel.textContent=data.params['label_'+coKeysJ[cj]];
         }
       }
     }
