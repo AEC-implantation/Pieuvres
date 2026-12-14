@@ -84,6 +84,8 @@
   .recap .rh h2{font-size:.75rem;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
   .rrow{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid rgba(170,204,238,.4)}
   .rrow:last-child{border-bottom:none}
+  .rrow.remise-off{display:none}
+  .rrow.remise-print{display:none}
   .rrow .rl{font-size:.8rem;color:var(--muted)}
   .rrow .rv{font-family:'IBM Plex Mono',monospace;font-size:.88rem;font-weight:700;color:var(--accent2)}
   .rrow.tot{background:rgba(240,165,0,.07);border-top:2px solid var(--accent)}
@@ -169,6 +171,8 @@
     .rrow-mention { display:flex !important; font-style:italic; font-size:9pt; color:#333 !important; justify-content:center; padding:6px 10px; border-top:1px solid #ddd; }
     #r_conformite_row.visible { display:flex !important; background:#fff0f0 !important; -webkit-print-color-adjust:exact; }
     .rrow.tot .rv { font-size:11pt; font-weight:bold; color:#f0a500; }
+    .rrow.tot.remise-print { display:flex !important; }
+    .rrow.tot.remise-off, .rrow.tot.remise-print.remise-off { display:none !important; }
 }
 
 </style>
@@ -595,6 +599,9 @@
     <div class="rrow"><span class="rl">Main d'oeuvre</span><span class="rv" id="r_mo">—</span></div>
     <div class="rrow"><span class="rl">Marge</span><span class="rv" style="color:var(--accent)" id="r_marge">—</span></div>
     <div class="rrow tot" ondblclick="modifierPrixHT()" style="cursor:pointer" title="Double-clic pour modifier"><span class="rl">PRIX TOTAL HT</span><span class="rv" id="r_tot_inp">—</span><span id="r_tot" style="display:none">—</span></div>
+    <div class="rrow no-print" id="r_remise_row"><span class="rl">Remise commerciale (EUR HT)</span><input type="number" id="remise_com" class="extra-num" value="" placeholder="0" min="0" step="0.01" style="width:110px;text-align:right" oninput="onRemiseChange()" onchange="onRemiseChange()"></div>
+    <div class="rrow tot remise-print remise-off" id="r_remise_disp"><span class="rl">Remise commerciale</span><span class="rv" id="r_remise_val">—</span></div>
+    <div class="rrow tot remise-off" id="r_net_row"><span class="rl">PRIX HT NET APRES REMISE</span><span class="rv" id="r_net">—</span></div>
     <div class="rrow tot" style="border-top:1px solid rgba(240,165,0,.3)"><span class="rl">PRIX TOTAL TTC (TVA 20%)</span><span class="rv" id="r_ttc">—</span></div>
     <div id="r_transport_mention" class="rrow rrow-mention" style="font-style:italic;font-size:.85rem;color:var(--text);justify-content:center;padding:8px 0;border-top:1px solid var(--border)"></div>
     <div id="r_conformite_row" class="rrow" style="padding:10px 16px;align-items:flex-start;gap:10px;display:none;border-top:1px solid rgba(255,100,100,.3);background:rgba(255,80,80,.05)">
@@ -709,7 +716,8 @@ var PIECES = [
     {id:'p20',   label:'Prise 16A 2P+T',         min:1, nf:3, pf:'fil25', pi:'ict20', L:15},
     {id:'sonn',  label:'Sonnerie (1.5mm2)',       min:0, nf:3, pf:'fil15', pi:'ict20', L:15},
     {id:'therm', label:'Thermostat (1.5mm2)',     min:0, nf:3, pf:'fil15', pi:'ict20', L:20},
-    {id:'bp',    label:'Simple allumage / BP',     min:0, nf:2, pf:'fil15', pi:'ict20', L:12}
+    {id:'bp',    label:'Simple allumage / BP',     min:0, nf:2, pf:'fil15', pi:'ict20', L:12},
+    {id:'bpv',   label:'Simple allumage a voyant avec neutre (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:12}
   ]},
   {key:'garage', label:'Garage', lignes:[
     {id:'p20',   label:'Prises 16A 2P+T',        min:2, nf:3, pf:'fil25', pi:'ict20', L:13},
@@ -732,6 +740,7 @@ var PIECES = [
     {id:'dcl',   label:'DCL plafond/applique',              min:1, nf:3, pf:'fil15', pi:'ict25', L:8},
     {id:'bp',    label:'Simple allumage',          min:1, nf:2, pf:'fil15', pi:'ict20', L:12},
     {id:'vv',    label:'Va-et-vient (1.5mm2)',     min:0, nf:3, pf:'fil15', pi:'ict20', L:18},
+    {id:'bpv',   label:'Simple allumage a voyant avec neutre (1.5mm2)', min:0, nf:3, pf:'fil15', pi:'ict20', L:12},
     {id:'lave',  label:'Prise specialisee 20A 2P+T', min:0, nf:3, pf:'fil25', pi:'ict20', L:20}
   ]},
   {key:'dressing', label:'Dressing', lignes:[
@@ -970,6 +979,8 @@ function collectState(){
     var lel=document.getElementById('label_autre'+i);
     if(lel) state['label_autre'+i]=lel.textContent;
   }
+  var remEl=document.getElementById('remise_com');
+  if(remEl) state['remise_com']=remEl.value;
   // Noms personnalisés des couloirs/hall
   var coKeys=['couloir','couloir1','couloir2','couloir3','couloir4','couloir5'];
   for(var ck=0;ck<coKeys.length;ck++){
@@ -1026,6 +1037,8 @@ function applyState(state){
         if(rjEl) rjEl.value=state[rjIds[ri]];
       }
     }
+    var remR=document.getElementById('remise_com');
+    if(remR && state['remise_com']!==undefined) remR.value=state['remise_com'];
     // Restaurer les noms personnalisés des pièces "autre"
     for(var ai=1;ai<=5;ai++){
       if(state['label_autre'+ai]){
@@ -1375,6 +1388,38 @@ function makePieceDivers(){
   return div;
 }
 
+function appliquerRemise(){
+  var inp=document.getElementById('remise_com');
+  var rem=inp?(parseFloat(String(inp.value).replace(',','.'))||0):0;
+  var span=document.getElementById('r_tot_inp');
+  var brut=span?(parseFloat((span.textContent||'0').replace(' EUR','').replace(',','.'))||0):0;
+  if(rem<0) rem=0;
+  if(rem>brut) rem=brut;
+  var on = rem>0;
+  var rowD=document.getElementById('r_remise_disp');
+  var rowN=document.getElementById('r_net_row');
+  if(rowD){ if(on) rowD.classList.remove('remise-off'); else rowD.classList.add('remise-off'); }
+  if(rowN){ if(on) rowN.classList.remove('remise-off'); else rowN.classList.add('remise-off'); }
+  if(!on) return;
+  var net=brut-rem;
+  var vEl=document.getElementById('r_remise_val'); if(vEl) vEl.textContent='-'+rem.toFixed(2)+' EUR';
+  var nEl=document.getElementById('r_net'); if(nEl) nEl.textContent=net.toFixed(2)+' EUR';
+  var ttcEl=document.getElementById('r_ttc'); if(ttcEl) ttcEl.textContent=(net*1.2).toFixed(2)+' EUR';
+  var mEl=document.getElementById('r_marge');
+  if(mEl){
+    var m=parseFloat(mEl.textContent)||0;
+    var nm=m-rem;
+    var np=net>0?(nm/net*100).toFixed(1):'0';
+    mEl.textContent=nm.toFixed(2)+' EUR ('+np+'%)';
+  }
+}
+
+function onRemiseChange(){
+  recalc();
+  var span=document.getElementById('r_tot_inp');
+  if(span && span.dataset && span.dataset.userSet) recalcTTCCore(0);
+}
+
 function recalcMarge(){
   var matEl  = document.getElementById('r_mat');
   var moEl   = document.getElementById('r_mo');
@@ -1403,6 +1448,7 @@ function recalcMarge(){
   if(margeEl) margeEl.textContent = marge.toFixed(2)+' EUR ('+margeP+'%)';
   var ttcEl = document.getElementById('r_ttc');
   if(ttcEl) ttcEl.textContent = (newTotal*1.2).toFixed(2)+' EUR';
+  appliquerRemise();
 }
 
 // PA appareillage par type de point (id dans PIECES/CHAMBRE/SDB/WC/LD)
@@ -1618,6 +1664,7 @@ function recalcTTCCore(ht){
   var margeP=ht>0?(marge/ht*100).toFixed(1):'0';
   var margeEl=document.getElementById('r_marge');
   if(margeEl) margeEl.textContent=marge.toFixed(2)+' EUR ('+margeP+'%)';
+  appliquerRemise();
 }
 
 function recalcAppAuto(){
@@ -2077,6 +2124,7 @@ function recalc(){
   var ht=rtInp?(parseFloat(rtInp.value)||total):total;
   var ttcEl=document.getElementById('r_ttc');
   if(ttcEl) ttcEl.textContent=(ht*1.2).toFixed(2)+' EUR';
+  appliquerRemise();
 }
 
 function findLine(lid){
@@ -2474,6 +2522,13 @@ function exportExcelCore(){
     aoa.push([rlabs[i],'','','','',val,'']);
     rowIdx++;
   }
+  var remX=document.getElementById('remise_com');
+  var remXv=remX?(parseFloat(String(remX.value).replace(',','.'))||0):0;
+  if(remXv>0){
+    var netX=document.getElementById('r_net');
+    aoa.push(['Remise commerciale','','','','','-'+remXv.toFixed(2),'']); rowIdx++;
+    aoa.push(['PRIX HT NET APRES REMISE','','','','',netX?netX.textContent.replace(' EUR',''):'-','']); rowIdx++;
+  }
 
   var ws=XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols']=[{wch:38},{wch:10},{wch:10},{wch:10},{wch:12},{wch:14},{wch:2}];
@@ -2490,7 +2545,7 @@ function exporterJSON(){
 
   // -- Paramètres globaux --
   var ids = ['p_client','p_surface','p_etages','nb_ch','nb_sdb','nb_wc','nb_garage','nb_cellier','nb_bureau','nb_couloir','nb_dressing','nb_escalier','nb_autre',
-             'p_heure','p_coef','opt_tab','opt_app',
+             'p_heure','p_coef','remise_com','opt_tab','opt_app',
              't_fil15','t_fil25','t_fil6','t_fil10','t_ict20','t_ict25','t_ict40',
              't_grad3tv','t_u1000_25','t_u1000_15','t_coax',
              't_tab_studio','t_tab_t1','t_tab_t2','t_tab_t3','t_tab_t4','t_tab_t5',
